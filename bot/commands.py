@@ -61,6 +61,10 @@ def menu(*, admin: bool = False) -> list[BotCommand]:
     ]
 
 
+PRIVACY_URL = "https://vkarach.com/privacy/"
+TERMS_URL = "https://vkarach.com/terms/"
+
+
 def help_content(*, admin: bool = False) -> Text:
     sections = []
     for group in dict.fromkeys(c.group for c in COMMANDS):
@@ -75,4 +79,5 @@ def help_content(*, admin: bool = False) -> Text:
 
     if not sections:
         return Text("No commands available.")
+    sections.append(Text(f"Privacy: {PRIVACY_URL}\nTerms: {TERMS_URL}"))
     return as_list(*sections, sep="\n\n")

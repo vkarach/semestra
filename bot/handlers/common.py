@@ -27,7 +27,7 @@ async def cmd_start(message: Message, event_repo: EventRepo):
 @router.message(Command("help"))
 async def cmd_help(message: Message, is_admin: bool) -> None:
     section = help_content(admin=is_admin)
-    await message.answer(**section.as_kwargs())
+    await message.answer(**section.as_kwargs(), link_preview_options={"is_disabled": True})
 
 
 @router.message(Command("cancel"))
