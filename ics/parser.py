@@ -9,6 +9,9 @@ from models import Event, EventType
 
 log = logging.getLogger(__name__)
 
+MAX_WEEKS = 104
+MAX_EVENTS = 5000
+
 @dataclass(slots=True)
 class ParsedTimetable:
     timezone: str | None
@@ -48,7 +51,11 @@ def _weekly_occurrences(start: datetime, rrule) -> list[datetime]:
         log.warning("weekly RRULE without UNTIL, keeping single occurrence")
         return [start]
 
-    step = timedelta(weeks=int(rrule.get("INTERVAL", [1])[0]))
+    interval = int(rrule.get("INTERVAL", [1])[0])
+    if interval < 1:
+        raise ValueError(f"RRULE INTERVAL must be positive, got {interval}")
+    until = min(until, start + timedelta(weeks=MAX_WEEKS))
+    step = timedelta(weeks=interval)
     out, cur = [], start
     while cur <= until:
         out.append(cur)
@@ -101,6 +108,8 @@ def parse_ics(raw: bytes) -> ParsedTimetable:
         for occ_start in _weekly_occurrences(start_dt, component.get("RRULE")):
             events.append(Event(event_name, event_type, occ_start, occ_start + duration,
                                 location=location, description=description))
+        if len(events) > MAX_EVENTS:
+            raise ValueError(f"more than {MAX_EVENTS} events in one file")
 
     log.info("parsed %d events, skipped %d without an end", len(events), skipped)
     return ParsedTimetable(tz_str, events)
