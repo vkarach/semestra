@@ -8,6 +8,8 @@ WorkingDirectory=%h/projects/semestra
 ExecStart=%h/projects/semestra/.venv/bin/python -m bot.main
 Restart=always
 RestartSec=5
+# bot.log already has it all and expires
+StandardOutput=null
 
 [Install]
 WantedBy=default.target
